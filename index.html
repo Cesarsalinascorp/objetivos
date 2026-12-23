@@ -682,8 +682,8 @@ const UNES_8_INF_RESP=[{key:'une_ofta',lbl:'OFTA'},{key:'une_car',lbl:'CAR'},{ke
 
 const objData={
   cesar:{nombre:'César',objetivos:[
-    {id:'c1',num:1,titulo:'Digital News Chile, Ecuador y Costa Rica + 3 insights por mercado',open:true,subs:[
-      {id:'c1a',titulo:'Digital News Chile — envío mensual antes del 22, validado con jefatura',peso:30,campos:[
+    {id:'c1',num:1,titulo:'Digital News Chile, Ecuador y Costa Rica + 3 insights por mercado',open:true,nota:'Digital News Chile: el cumplimiento anual se mide hasta noviembre (100%) y suma +10% de sobrecumplimiento por la mejora sostenida del producto durante el año.',subs:[
+      {id:'c1a',titulo:'Digital News Chile — envío mensual antes del 22, validado con jefatura',peso:30,anualHasta:11,bonusAnual:10,campos:[
         {key:'dn_chile',lbl:'DN Chile enviado antes del 22',meta:100,meta_lbl:'Meta: mensual antes del 22',tipo:'entregable',inicio:1,
          hint:'Marca completado cuando envíes el DN Chile ese mes. Agrega el link del archivo y la fecha real de envío.'}]},
       {id:'c1b',titulo:'Digital News Ecuador — entrega única de 2026 (julio)',peso:35,visInicio:7,visFin:7,campos:[
@@ -1328,8 +1328,9 @@ function avanceAnualObj(obj,p){
   let total=0,peso=0;
   obj.subs.forEach(s=>{
     if(s.visInicio && currentMonth < s.visInicio) return; // aún no arranca este sub — no penaliza el promedio
-    const a=avanceAnualPct(s,p,finMes);
+    let a=avanceAnualPct(s,p,s.anualHasta||finMes); // anualHasta: mide el anual solo hasta ese mes
     if(a===null) return; // sin campos activos todavía: no entra al promedio
+    if(a>=100 && s.bonusAnual) a+=s.bonusAnual; // sobrecumplimiento por mejora sostenida
     total+=a*(s.peso||100);
     peso+=(s.peso||100);
   });
