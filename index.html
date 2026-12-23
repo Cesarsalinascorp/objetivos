@@ -705,7 +705,7 @@ const objData={
          hint:'Ingresa las sesiones acumuladas del periodo 17 jul–31 dic 2026. Base histórica 2025 del mismo periodo: 586.685.'},
         {key:'usuarios_trafico',lbl:'Usuarios acumulados',meta:630011,meta_lbl:'Meta: 630.011 (base 2025: 484.624)',tipo:'acum',inicio:7,visInicio:7,visFin:12,
          hint:'Ingresa los usuarios acumulados del periodo 17 jul–31 dic 2026. Base histórica 2025 del mismo periodo: 484.624.'},
-        {key:'permanencia_bs',lbl:'Duración promedio de sesión',meta:120,meta_lbl:'Meta: mantener ≥2:00 (base 2025: 1:41)',tipo:'puntual',inicio:7,visInicio:7,visFin:12,formato:'mmss',
+        {key:'permanencia_bs',lbl:'Duración promedio de sesión',meta:120,meta_lbl:'Meta: mantener ≥2:00 (base 2025: 1:41)',tipo:'puntual',anualUltimo:true,inicio:7,visInicio:7,visFin:12,formato:'mmss',
          hint:'Ingresa la duración promedio de sesión en formato minutos:segundos (ej: 1:32). Base histórica 2025: 1:41.'},
         {key:'leads',lbl:'Leads acumulados en SF',meta:5000,meta_lbl:'Meta: 5.000 (base 2025: 2.544)',tipo:'acum',inicio:6}]}
     ]},
@@ -1301,6 +1301,17 @@ function avanceAnualPct(sub,p,finMes){
       }
       vals.push(Math.min(100,Math.round(bestV)));
     } else {
+      if(c.anualUltimo){
+        // promedio ya acumulado del período: el anual se mide con el ÚLTIMO valor cargado vs la meta (no mes a mes)
+        let ult=NaN;
+        for(let m=Math.min(currentMonth,finCampo);m>=inicio;m--){
+          const v=parseFloat(getOV(p,m,sub.id,c.key));
+          if(!isNaN(v)&&v>0){ult=v;break;}
+        }
+        if(isNaN(ult)){vals.push(0);return;}
+        vals.push(Math.min(100,Math.round(c.invertido?(ult<=c.meta?100:c.meta/ult*100):ult/c.meta*100)));
+        return;
+      }
       if(c.acumulaMeses){
         // suma corrida hasta el mes evaluado vs meta mensual × meses totales del período
         const tot=sumaMeses(p,sub.id,c,Math.min(currentMonth,finCampo));
